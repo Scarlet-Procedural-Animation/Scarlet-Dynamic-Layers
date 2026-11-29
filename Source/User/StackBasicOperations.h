@@ -60,6 +60,9 @@ public:
             topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
         else
             topOverrideLayerOrderIndex = 0;
+
+        shouldRecalculate = true;
+        lowestChangedOrderIndex = std::min(lowestChangedOrderIndex, topOverrideLayerOrderIndex);
     }
 
 // Friendly interface for TLayer to call
@@ -137,15 +140,21 @@ public:
     using ValueType = typename Base::ValueType;
 
 public:
-    StackBasicOperations() {}
+    StackBasicOperations() 
+    {  
+        zeroCached = Operations::zero<TOutValue>();
+    }
     virtual ~StackBasicOperations() override {}
+
+protected:
+    TOutValue zeroCached;
 
 public:
     // Returns resulting stack value
     const TOutValue& getValue()
     {
         if (size() == 0)
-            return Operations::zero<TOutValue>();
+            return zeroCached;
 
         if (this->shouldRecalculate)
             recalculate();
@@ -201,15 +210,21 @@ public:
     using ValueType = typename Base::ValueType;
 
 public:
-    StackBasicOperationsToggleable() {}
+    StackBasicOperationsToggleable() 
+    {  
+        zeroCached = Operations::zero<TOutValue>();
+    }
     virtual ~StackBasicOperationsToggleable() override {}
+
+protected:
+    TOutValue zeroCached;
 
 public:
     // Returns resulting stack value
     const TOutValue& getValue()
     {
         if (size() == 0)
-            return Operations::zero<TOutValue>();
+            return zeroCached;
         if (this->shouldRecalculate)
             recalculate();
         return this->valueCache[size() - 1];
