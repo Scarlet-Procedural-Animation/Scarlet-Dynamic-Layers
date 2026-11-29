@@ -13,7 +13,8 @@ public:
     using Base = lb::LayerBase<TOutValueType, TBlendType, TStack>;
 
 public:
-    LayerMono(TBlendType type_, INT priority_) : Base(type_, priority_) {}
+    LayerMono(TBlendType type_, INT priority_, const TOutValueType& default_value = {}) : 
+        Base(type_, priority_), value(default_value) {}
     virtual ~LayerMono() override {}
 
 protected:
