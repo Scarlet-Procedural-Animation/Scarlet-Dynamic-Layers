@@ -207,7 +207,7 @@ protected:
 
 
 template<typename TOutValue, template <class, class, class> class TLayer>
-class StackBasicOperationsToggleable final : public gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperations<TOutValue, TLayer>>
+class StackBasicOperationsToggleable final : public gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>
 {
 public:
     using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
@@ -270,7 +270,7 @@ protected:
                 {
                     if (i == 0)
                     {
-                        this->valueCache[i] == this->layers[layer_id].getValue();
+                        this->valueCache[i] = this->layers[layer_id].getValue();
                     }
 
                     else
