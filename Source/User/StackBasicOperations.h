@@ -44,7 +44,10 @@ public:
         INT id = Super::addLayer(layer);
         size_t order_index = this->layers[id].getOrderIndex();
 
-        if (layer.getType() == LayerBlendType::Override)
+        if (order_index < topOverrideLayerOrderIndex)
+            topOverrideLayerOrderIndex++;
+
+        else if (layer.getType() == LayerBlendType::Override)
             topOverrideLayerOrderIndex = std::max(topOverrideLayerOrderIndex, order_index);
 
         return id;
@@ -92,6 +95,8 @@ public:
                 topOverrideLayerOrderIndex = findTopOverrideLayer(order_index - 1);
             else
                 topOverrideLayerOrderIndex = 0;
+
+            lowestChangedOrderIndex = std::min(lowestChangedOrderIndex, topOverrideLayerOrderIndex);
         }
             
         else if (new_type == LayerBlendType::Override)
@@ -109,6 +114,8 @@ public:
 
         this->shouldRecalculate = true;
         this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, std::min(order_index, this->layers[layer_id].getOrderIndex()));
+    
+        topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
     }
 
 protected:
