@@ -3,13 +3,16 @@
 namespace DynamicLayers
 {
 
+namespace LayerVariations
+{
+
 // Toggle layer sub-variant. Pass a normal layer type as BaseLayerType (example: LayerToggleable<LayerMono<...>>)
 template<class BaseLayerType>
 class LayerToggleable : public BaseLayerType
 {
 public:
     LayerToggleable(const BaseLayerType& base_layer, bool default_enabled = true) : 
-        BaseLayerType(base_layer), enabled(default_value) {}
+        BaseLayerType(base_layer), enabled(default_enabled) {}
     virtual ~LayerToggleable() override {}
 
 protected:
@@ -30,14 +33,14 @@ public:
     }
 };
 
-// Toggle layer sub-variant. Pass a normal layer type as BaseLayerType (example: LayerBlendalbe<LayerMono<...>>)
+// Toggle layer sub-variant. Pass a normal layer type as BaseLayerType (example: LayerBlendable<LayerMono<...>>)
 template<class BaseLayerType>
-class LayerBlendalbe : public LayerToggleable<BaseLayerType>
+class LayerBlendable : public LayerToggleable<BaseLayerType>
 {
 public:
-    LayerBlendalbe(const BaseLayerType& base_layer, FLOAT default_blend_factor = 1.0f, bool default_enabled = true) : 
+    LayerBlendable(const BaseLayerType& base_layer, FLOAT default_blend_factor = 1.0f, bool default_enabled = true) : 
         LayerToggleable<BaseLayerType>(base_layer, default_enabled), blendFactor(default_blend_factor) {}
-    virtual ~LayerBlendalbe() override {}
+    virtual ~LayerBlendable() override {}
 
 protected:
     // Opacity of this layer
@@ -57,5 +60,7 @@ public:
         this->stack->onBlendFactorChanged(this->order_index, old_blend_factor, new_blend_factor);
     }
 };
+
+} // namespace LayerVariations
 
 } // namespace DynamicLayers
