@@ -397,12 +397,12 @@ protected:
                         {
                             this->valueCache[i] = Operations::multiply<TOutValue, TOutValue, TOutValue>(this->valueCache[i - 1], layer_value);
                         }
-                    }
 
-                    // Blending
-                    this->valueCache[i] = Operations::interpolate<TOutValue, TOutValue, TOutValue, FLOAT> (
-                        this->valueCache[i - 1], this->valueCache[i], this->layers[layer_id].getBlendFactor()
-                    );
+                        // Blending
+                        this->valueCache[i] = Operations::interpolate<TOutValue, TOutValue, TOutValue, FLOAT> (
+                            this->valueCache[i - 1], this->valueCache[i], this->layers[layer_id].getBlendFactor()
+                        );
+                    }
                 }
             }
 
