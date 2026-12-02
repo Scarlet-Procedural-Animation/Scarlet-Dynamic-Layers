@@ -89,18 +89,18 @@ public:
         this->shouldRecalculate = true;
         this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, order_index);
 
-        if (order_index == topOverrideLayerOrderIndex && new_type != LayerBlendType::Override)
+        if (order_index == this->topOverrideLayerOrderIndex && new_type != LayerBlendType::Override)
         {
             if (order_index > 0)
-                topOverrideLayerOrderIndex = findTopOverrideLayer(order_index - 1);
+                this->topOverrideLayerOrderIndex = findTopOverrideLayer(order_index - 1);
             else
-                topOverrideLayerOrderIndex = 0;
+                this->topOverrideLayerOrderIndex = 0;
 
-            lowestChangedOrderIndex = std::min(lowestChangedOrderIndex, topOverrideLayerOrderIndex);
+            this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
         }
             
         else if (new_type == LayerBlendType::Override)
-            topOverrideLayerOrderIndex = std::max(topOverrideLayerOrderIndex, order_index);
+            this->topOverrideLayerOrderIndex = std::max(this->topOverrideLayerOrderIndex, order_index);
     }
 
     // Called by TLayer when it's priority is changed
@@ -115,7 +115,7 @@ public:
         this->shouldRecalculate = true;
         this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, std::min(order_index, this->layers[layer_id].getOrderIndex()));
     
-        topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
+        this->topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
     }
 
 protected:
@@ -210,8 +210,8 @@ template<typename TOutValue, template <class, class, class> class TLayer>
 class StackBasicOperationsToggleable final : public gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>
 {
 public:
-    using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
-    using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperations<TOutValue, TLayer>>;
+    using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>;
+    using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>;
 
     using LayerBlendType = typename Core::LayerBlendType;
     using ValueType = typename Base::ValueType;
@@ -257,16 +257,16 @@ protected:
         size_t start = std::max(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
 
         // Find the first enabled layer
-        while (this->layers[this->stackOrder[start]].enabled == false && start > 0)
+        while (this->layers[this->stackOrder[start]].getEnabled() == false && start > 0)
             start--;
-        while (this->layers[this->stackOrder[start]].enabled == false && start < size())
+        while (this->layers[this->stackOrder[start]].getEnabled() == false && start < size())
             start++;
 
         if (start < size())
             for (size_t i = start; i < size(); i++)
             {
                 size_t layer_id = static_cast<size_t>(this->stackOrder[i]);
-                if (this->layers[layer_id].enabled)
+                if (this->layers[layer_id].getEnabled())
                 {
                     if (i == 0)
                     {
@@ -288,6 +288,121 @@ protected:
                             this->valueCache[i] = Operations::multiply<TOutValue, TOutValue, TOutValue>(this->valueCache[i - 1], layer_value);
                         }
                     }
+                }
+            }
+
+        this->shouldRecalculate = false;
+        this->lowestChangedOrderIndex = size();
+    }
+};
+
+
+
+template<typename TOutValue, template <class, class, class> class TLayer>
+class StackBasicOperationsBlendable final : public gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>
+{
+public:
+    using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>;
+    using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>;
+
+    using LayerBlendType = typename Core::LayerBlendType;
+    using ValueType = typename Base::ValueType;
+
+public:
+    StackBasicOperationsBlendable() 
+    {  
+        zeroCached = Operations::zero<TOutValue>();
+    }
+    virtual ~StackBasicOperationsBlendable() override {}
+
+protected:
+    TOutValue zeroCached;
+
+public:
+    // Returns resulting stack value
+    const TOutValue& getValue()
+    {
+        if (size() == 0)
+            return zeroCached;
+        if (this->shouldRecalculate)
+            recalculate();
+        return this->valueCache[size() - 1];
+    }
+
+// Friendly interface for TLayer to call
+public:
+
+    // Called by TLayer when it's Enabled status is changed
+    void onEnabledChanged(size_t order_index, bool new_enabled)
+    {
+        INT layer_id = this->stackOrder[order_index];
+        LayerBlendType type = this->layers[layer_id].getType();
+
+        if (order_index == this->topOverrideLayerOrderIndex)
+            this->topOverrideLayerOrderIndex = findTopOverrideLayer(order_index - 1);
+
+        this->shouldRecalculate = true;
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, order_index); 
+    }  
+
+    // Called by TLayer when it's Enabled status is changed
+    void onBlendFactorChanged(size_t order_index, FLOAT old_blend_factor, FLOAT new_blend_factor)
+    {
+        INT layer_id = this->stackOrder[order_index];
+        LayerBlendType type = this->layers[layer_id].getType();
+
+        this->shouldRecalculate = true;
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, order_index); 
+    }  
+
+protected:
+    // Recalculates stack's value cache
+    void recalculate()
+    {
+        size_t start = std::max(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
+
+        // Find the first enabled layer
+        while (this->layers[this->stackOrder[start]].getEnabled() == false && start > 0)
+            start--;
+        while (this->layers[this->stackOrder[start]].getEnabled() == false && start < size())
+            start++;
+
+        if (start < size())
+            for (size_t i = start; i < size(); i++)
+            {
+                size_t layer_id = static_cast<size_t>(this->stackOrder[i]);
+                if (this->layers[layer_id].getEnabled())
+                {
+                    if (i == 0)
+                    {
+                        this->valueCache[i] = this->layers[layer_id].getValue();
+
+                        // Blending
+                        this->valueCache[i] = Operations::interpolate<TOutValue, TOutValue, TOutValue, FLOAT> (
+                            zeroCached, this->valueCache[i], this->layers[layer_id].getBlendFactor()
+                        );
+                    }
+
+                    else
+                    {
+                        TOutValue layer_value = this->layers[layer_id].getValue();
+                        LayerBlendType type = this->layers[layer_id].getType();
+
+                        if (type == LayerBlendType::Override) { this->valueCache[i] = layer_value; }
+                        else if (type == LayerBlendType::Add)
+                        {
+                            this->valueCache[i] = Operations::add<TOutValue, TOutValue, TOutValue>(this->valueCache[i - 1], layer_value);
+                        }
+                        else // LayerBlendType::Multiply
+                        {
+                            this->valueCache[i] = Operations::multiply<TOutValue, TOutValue, TOutValue>(this->valueCache[i - 1], layer_value);
+                        }
+                    }
+
+                    // Blending
+                    this->valueCache[i] = Operations::interpolate<TOutValue, TOutValue, TOutValue, FLOAT> (
+                        this->valueCache[i - 1], this->valueCache[i], this->layers[layer_id].getBlendFactor()
+                    );
                 }
             }
 
