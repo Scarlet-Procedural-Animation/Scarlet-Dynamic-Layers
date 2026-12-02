@@ -28,6 +28,8 @@ public:
     // Updates layer's value to a new one
     void setValue(const TOutValueType& new_value)
     {
+        if (value == new_value) return;
+
         this->stack->onValueChanged(this->order_index, value, new_value);
         value = new_value;
     }

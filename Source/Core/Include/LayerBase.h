@@ -40,6 +40,8 @@ public:
     // Set type of the layer in the stack
     void setType(TBlendType new_type) 
     { 
+        if (type == new_type) return;
+
         TBlendType old_type = type;
         type = new_type; 
         stack->onTypeChanged(order_index, old_type, new_type);
@@ -51,6 +53,8 @@ public:
     // Set priority of the layer in the stack
     void setPriority(INT new_priority) 
     { 
+        if (priority == new_priority) return;
+
         INT old_priority = priority;
         priority = new_priority; 
         stack->onPriorityChanged(order_index, old_priority, new_priority);
