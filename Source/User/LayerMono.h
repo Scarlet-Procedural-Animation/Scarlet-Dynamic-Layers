@@ -1,6 +1,7 @@
 #pragma once
 
 #include "LayerBase.h"
+#include "LayerVariations.h"
 
 namespace DynamicLayers
 {
@@ -34,5 +35,13 @@ public:
         value = new_value;
     }
 };
+
+// Toggleable LayerMono variation
+template<typename TOutValueType, typename TBlendType, class TStack>
+using LayerMonoToggleable = LayerVariations::LayerToggleable<LayerMono<TOutValueType, TBlendType, TStack>>;
+
+// Blendable LayerMono variation
+template<typename TOutValueType, typename TBlendType, class TStack>
+using LayerMonoBlendable = LayerVariations::LayerBlendable<LayerMono<TOutValueType, TBlendType, TStack>>;
 
 } // DynamicLayers namespace
