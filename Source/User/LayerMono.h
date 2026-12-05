@@ -38,10 +38,10 @@ public:
 
 // Toggleable LayerMono variation
 template<typename TOutValueType, typename TBlendType, class TStack>
-using LayerMonoToggleable = LayerVariations::LayerToggleable<LayerMono<TOutValueType, TBlendType, TStack>>;
+using LayerMonoToggleable = lv::LayerToggleable<LayerMono<TOutValueType, TBlendType, TStack>>;
 
 // Blendable LayerMono variation
 template<typename TOutValueType, typename TBlendType, class TStack>
-using LayerMonoBlendable = LayerVariations::LayerBlendable<LayerMono<TOutValueType, TBlendType, TStack>>;
+using LayerMonoBlendable = lv::LayerBlendable<LayerMono<TOutValueType, TBlendType, TStack>>;
 
 } // DynamicLayers namespace

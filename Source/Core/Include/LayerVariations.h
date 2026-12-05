@@ -3,7 +3,7 @@
 namespace DynamicLayers
 {
 
-namespace LayerVariations
+namespace lv // Layer Variations
 {
 
 // Toggle layer sub-variant. Pass a normal layer type as BaseLayerType (example: LayerToggleable<LayerMono<...>>)
@@ -61,6 +61,6 @@ public:
     }
 };
 
-} // namespace LayerVariations
+} // namespace lv
 
 } // namespace DynamicLayers
