@@ -275,7 +275,8 @@ public:
         }
 
         shouldRecalculate = true;
-        lowestChangedOrderIndex = std::min(lowestChangedOrderIndex, topOverrideLayerOrderIndex);
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, topOverrideLayerOrderIndex);
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, firstEnabledLayer);
     }
 
 public:
@@ -501,6 +502,8 @@ public:
                 firstEnabledLayer = order_index;
             else
                 firstEnabledLayer++;
+                
+            this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, firstEnabledLayer);
         }
 
         if (layer.getType() == LayerBlendType::Override 
@@ -532,7 +535,8 @@ public:
         }
 
         shouldRecalculate = true;
-        lowestChangedOrderIndex = std::min(lowestChangedOrderIndex, topOverrideLayerOrderIndex);
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, topOverrideLayerOrderIndex);
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, firstEnabledLayer);
     }
 
 public:
@@ -622,7 +626,7 @@ public:
             this->topOverrideLayerOrderIndex = std::max(this->topOverrideLayerOrderIndex, order_index);
 
         // Disabling top override, topOverrideLayerOrderIndex is always LayerBlendType::Override
-        else if (order_index == this->topOverrideLayerOrderIndex && this->layers[layer_id].getBlendFactor() == 1.f) 
+        if (!new_enabled && order_index == this->topOverrideLayerOrderIndex) 
         {
             if (order_index > 0)
                 this->topOverrideLayerOrderIndex = findTopOverrideLayer(order_index - 1);
