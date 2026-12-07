@@ -43,7 +43,7 @@ class StackBasicOperations final : public gtc::StackBasicOperationsCore<TOutValu
 public:
     using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
     using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperations<TOutValue, TLayer>>;
-    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, TDerivedClass>;
+    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
 
     using LayerBlendType = typename Core::LayerBlendType;
     using ValueType = typename Base::ValueType;
@@ -212,7 +212,7 @@ class StackBasicOperationsToggleable final : public gtc::StackBasicOperationsCor
 public:
     using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>;
     using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>;
-    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, TDerivedClass>;
+    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
 
     using LayerBlendType = typename Core::LayerBlendType;
     using ValueType = typename Base::ValueType;
@@ -469,7 +469,7 @@ class StackBasicOperationsBlendable final : public gtc::StackBasicOperationsCore
 public:
     using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>;
     using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>;
-    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, TDerivedClass>;
+    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
 
     using LayerBlendType = typename Core::LayerBlendType;
     using ValueType = typename Base::ValueType;
