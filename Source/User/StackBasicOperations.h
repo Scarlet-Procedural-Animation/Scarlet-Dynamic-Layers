@@ -82,25 +82,25 @@ public:
 
         // Find top override layer from scrath
         // Not sure if optimization is possible / worth it
-        if (size() > 0)
-            topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
+        if (this->size() > 0)
+            this->topOverrideLayerOrderIndex = findTopOverrideLayer(this->size() - 1);
         else
-            topOverrideLayerOrderIndex = 0;
+            this->topOverrideLayerOrderIndex = 0;
 
-        shouldRecalculate = true;
-        lowestChangedOrderIndex = std::min(lowestChangedOrderIndex, topOverrideLayerOrderIndex);
+        this->shouldRecalculate = true;
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
     }
 
 public:
     // Returns resulting stack value
     const TOutValue& getValue()
     {
-        if (size() == 0)
+        if (this->size() == 0)
             return zeroCached;
 
         if (this->shouldRecalculate)
             recalculate();
-        return this->valueCache[size() - 1];
+        return this->valueCache[this->size() - 1];
     }
 
 protected:
@@ -109,8 +109,8 @@ protected:
     {
         size_t start = std::max(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
 
-        if (start < size())
-            for (size_t i = start; i < size(); i++)
+        if (start < this->size())
+            for (size_t i = start; i < this->size(); i++)
             {
                 size_t layer_id = static_cast<size_t>(this->stackOrder[i]);
                 if (i == 0)
@@ -136,7 +136,7 @@ protected:
             }
 
         this->shouldRecalculate = false;
-        this->lowestChangedOrderIndex = size();
+        this->lowestChangedOrderIndex = this->size();
     }
 
 // Friendly interface for TLayer to call
@@ -180,13 +180,13 @@ public:
         INT layer_id = this->stackOrder[order_index];
         INT priority = this->layers[layer_id].getPriority();
 
-        sinkLayerInOrder(layer_id, priority, order_index);
-        raiseLayerInOrder(layer_id, priority, this->layers[layer_id].getOrderIndex());
+        this->sinkLayerInOrder(layer_id, priority, order_index);
+        this->raiseLayerInOrder(layer_id, priority, this->layers[layer_id].getOrderIndex());
 
         this->shouldRecalculate = true;
         this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, std::min(order_index, this->layers[layer_id].getOrderIndex()));
     
-        this->topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
+        this->topOverrideLayerOrderIndex = findTopOverrideLayer(this->size() - 1);
     }
 
 protected:
@@ -212,7 +212,7 @@ class StackBasicOperationsToggleable final : public gtc::StackBasicOperationsCor
 public:
     using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>;
     using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>;
-    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
+    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsToggleable<TOutValue, TLayer>>;
 
     using LayerBlendType = typename Core::LayerBlendType;
     using ValueType = typename Base::ValueType;
@@ -265,31 +265,31 @@ public:
 
         // Find top override layer from scrath
         // Not sure if optimization is possible / worth it
-        if (size() > 0)
+        if (this->size() > 0)
         {
-            topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
-            firstEnabledLayer = findFirstEnabledLayer();
+            this->topOverrideLayerOrderIndex = findTopOverrideLayer(this->size() - 1);
+            this->firstEnabledLayer = findFirstEnabledLayer();
         }
         else
         {
-            topOverrideLayerOrderIndex = 0;
-            firstEnabledLayer = size();
+            this->topOverrideLayerOrderIndex = 0;
+            this->firstEnabledLayer = this->size();
         }
 
-        shouldRecalculate = true;
-        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, topOverrideLayerOrderIndex);
-        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, firstEnabledLayer);
+        this->shouldRecalculate = true;
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->firstEnabledLayer);
     }
 
 public:
     // Returns resulting stack value
     const TOutValue& getValue()
     {
-        if (size() == 0 || firstEnabledLayer == size())
+        if (this->size() == 0 || firstEnabledLayer == this->size())
             return zeroCached;
         if (this->shouldRecalculate)
             recalculate();
-        return this->valueCache[size() - 1];
+        return this->valueCache[this->size() - 1];
     }
 
 // Friendly interface for TLayer to call
@@ -335,13 +335,13 @@ public:
         INT layer_id = this->stackOrder[order_index];
         INT priority = this->layers[layer_id].getPriority();
 
-        sinkLayerInOrder(layer_id, priority, order_index);
-        raiseLayerInOrder(layer_id, priority, this->layers[layer_id].getOrderIndex());
+        this->sinkLayerInOrder(layer_id, priority, order_index);
+        this->raiseLayerInOrder(layer_id, priority, this->layers[layer_id].getOrderIndex());
 
         this->shouldRecalculate = true;
         this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, std::min(order_index, this->layers[layer_id].getOrderIndex()));
     
-        this->topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
+        this->topOverrideLayerOrderIndex = findTopOverrideLayer(this->size() - 1);
         this->firstEnabledLayer = findFirstEnabledLayer();
     }
 
@@ -355,12 +355,12 @@ public:
         if (new_enabled) // Enabling a layer (handling the case when this layer applies earlier then the previous first)
             this->firstEnabledLayer = std::min(this->firstEnabledLayer, order_index);
 
-        else if (order_index == firstEnabledLayer) // Disabling the first enabled layer
+        else if (order_index == this->firstEnabledLayer) // Disabling the first enabled layer
         {
             size_t i = order_index + 1;
-            while(i < size() && this->layers[this->stackOrder[i]].getEnabled() == false)
+            while(i < this->size() && this->layers[this->stackOrder[i]].getEnabled() == false)
                 i++;
-            firstEnabledLayer = i; // If no layer is enabled, firstEnabledLayer = size()
+            this->firstEnabledLayer = i; // If no layer is enabled, firstEnabledLayer = this->size()
         }
 
         // Handling top override layer
@@ -386,16 +386,16 @@ protected:
     void recalculate()
     {
         size_t start = std::max(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
-        start = std::max(start, firstEnabledLayer);
+        start = std::max(start, this->firstEnabledLayer);
 
-        if (start < size())
+        if (start < this->size())
         {
-            for (size_t i = start; i < size(); i++)
+            for (size_t i = start; i < this->size(); i++)
             {
                 size_t layer_id = static_cast<size_t>(this->stackOrder[i]);
                 if (this->layers[layer_id].getEnabled())
                 {
-                    if (i == firstEnabledLayer)
+                    if (i == this->firstEnabledLayer)
                     {
                         this->valueCache[i] = this->layers[layer_id].getValue();
                     }
@@ -427,7 +427,7 @@ protected:
         }
 
         this->shouldRecalculate = false;
-        this->lowestChangedOrderIndex = size();
+        this->lowestChangedOrderIndex = this->size();
     }
 
 protected:
@@ -450,14 +450,14 @@ protected:
     size_t findFirstEnabledLayer()
     {
         size_t i = 0;
-        while (i < size())
+        while (i < this->size())
         {
             if (this->layers[this->stackOrder[i]].getEnabled())
                 return i;
             i++;
         }
 
-        return size();
+        return this->size();
     }
 };
 
@@ -469,7 +469,7 @@ class StackBasicOperationsBlendable final : public gtc::StackBasicOperationsCore
 public:
     using Base = sb::StackBase<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>;
     using Core = gtc::StackBasicOperationsCore<TOutValue, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>;
-    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, StackBasicOperations<TOutValue, TLayer>>;
+    using Super = sb::StackMultiOperation<TOutValue, BlendBasicOperations, TLayer, StackBasicOperationsBlendable<TOutValue, TLayer>>;
 
     using LayerBlendType = typename Core::LayerBlendType;
     using ValueType = typename Base::ValueType;
@@ -496,24 +496,24 @@ public:
         INT id = Super::addLayer(layer);
         size_t order_index = this->layers[id].getOrderIndex();
 
-        if (order_index < topOverrideLayerOrderIndex)
-            topOverrideLayerOrderIndex++;
+        if (order_index < this->topOverrideLayerOrderIndex)
+            this->topOverrideLayerOrderIndex++;
 
-        if (order_index < firstEnabledLayer)
+        if (order_index < this->firstEnabledLayer)
         {
             if (layer.getEnabled())
-                firstEnabledLayer = order_index;
+                this->firstEnabledLayer = order_index;
             else
-                firstEnabledLayer++;
+                this->firstEnabledLayer++;
                 
-            this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, firstEnabledLayer);
+            this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->firstEnabledLayer);
         }
 
         if (layer.getType() == LayerBlendType::Override 
             && layer.getEnabled() 
             && layer.getBlendFactor() == 1.f)
         {
-            topOverrideLayerOrderIndex = std::max(topOverrideLayerOrderIndex, order_index);
+            this->topOverrideLayerOrderIndex = std::max(this->topOverrideLayerOrderIndex, order_index);
             this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
         }
 
@@ -526,31 +526,31 @@ public:
 
         // Find top override layer from scrath
         // Not sure if optimization is possible / worth it
-        if (size() > 0)
+        if (this->size() > 0)
         {
-            topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
-            firstEnabledLayer = findFirstEnabledLayer();
+            this->topOverrideLayerOrderIndex = findTopOverrideLayer(this->size() - 1);
+            this->firstEnabledLayer = findFirstEnabledLayer();
         }
         else
         {
-            topOverrideLayerOrderIndex = 0;
-            firstEnabledLayer = size();
+            this->topOverrideLayerOrderIndex = 0;
+            this->firstEnabledLayer = this->size();
         }
 
-        shouldRecalculate = true;
-        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, topOverrideLayerOrderIndex);
-        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, firstEnabledLayer);
+        this->shouldRecalculate = true;
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->firstEnabledLayer);
     }
 
 public:
     // Returns resulting stack value
     const TOutValue& getValue()
     {
-        if (size() == 0 || firstEnabledLayer == size())
+        if (this->size() == 0 || this->firstEnabledLayer == this->size())
             return zeroCached;
         if (this->shouldRecalculate)
-            recalculate();
-        return this->valueCache[size() - 1];
+            this->recalculate();
+        return this->valueCache[this->size() - 1];
     }
 
 // Friendly interface for TLayer to call
@@ -602,7 +602,7 @@ public:
         this->shouldRecalculate = true;
         this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, std::min(order_index, this->layers[layer_id].getOrderIndex()));
     
-        this->topOverrideLayerOrderIndex = findTopOverrideLayer(size() - 1);
+        this->topOverrideLayerOrderIndex = findTopOverrideLayer(this->size() - 1);
         this->firstEnabledLayer = findFirstEnabledLayer();
     }
 
@@ -616,12 +616,12 @@ public:
         if (new_enabled) // Enabling a layer (handling the case when this layer applies earlier then the previous first)
             this->firstEnabledLayer = std::min(this->firstEnabledLayer, order_index);
 
-        else if (order_index == firstEnabledLayer) // Disabling the first enabled layer
+        else if (order_index == this->firstEnabledLayer) // Disabling the first enabled layer
         {
             size_t i = order_index + 1;
-            while(i < size() && this->layers[this->stackOrder[i]].getEnabled() == false)
+            while(i < this->size() && this->layers[this->stackOrder[i]].getEnabled() == false)
                 i++;
-            firstEnabledLayer = i; // If no layer is enabled, firstEnabledLayer = size()
+            this->firstEnabledLayer = i; // If no layer is enabled, firstEnabledLayer = this->size()
         }
 
         // Handling top override layer
@@ -640,7 +640,7 @@ public:
         }
 
         this->shouldRecalculate = true;
-        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, firstEnabledLayer); 
+        this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->firstEnabledLayer); 
     }      
 
     // Called by TLayer when it's Enabled status is changed
@@ -652,7 +652,7 @@ public:
         this->shouldRecalculate = true;
         this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, order_index); 
 
-        if (order_index == topOverrideLayerOrderIndex && new_blend_factor != 1.f)
+        if (order_index == this->topOverrideLayerOrderIndex && new_blend_factor != 1.f)
         {
             if (order_index > 0)
                 this->topOverrideLayerOrderIndex = findTopOverrideLayer(order_index - 1);
@@ -662,7 +662,7 @@ public:
             this->lowestChangedOrderIndex = std::min(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
         }
 
-        if (order_index > topOverrideLayerOrderIndex 
+        if (order_index > this->topOverrideLayerOrderIndex 
             && type == BlendBasicOperations::Override 
             && this->layers[layer_id].getEnabled()
             && this->layers[layer_id].getBlendFactor() == 1.f)
@@ -679,8 +679,8 @@ protected:
         size_t start = std::max(this->lowestChangedOrderIndex, this->topOverrideLayerOrderIndex);
         start = std::max(start, firstEnabledLayer);
 
-        if (start < size())
-            for (size_t i = start; i < size(); i++)
+        if (start < this->size())
+            for (size_t i = start; i < this->size(); i++)
             {
                 size_t layer_id = static_cast<size_t>(this->stackOrder[i]);
                 if (this->layers[layer_id].getEnabled())
@@ -726,7 +726,7 @@ protected:
             }
 
         this->shouldRecalculate = false;
-        this->lowestChangedOrderIndex = size();
+        this->lowestChangedOrderIndex = this->size();
     }
 
 protected:
@@ -750,14 +750,14 @@ protected:
     size_t findFirstEnabledLayer()
     {
         size_t i = 0;
-        while (i < size())
+        while (i < this->size())
         {
             if (this->layers[this->stackOrder[i]].getEnabled())
                 return i;
             i++;
         }
 
-        return size();
+        return this->size();
     }
 };
 
